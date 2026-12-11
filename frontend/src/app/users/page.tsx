@@ -25,7 +25,12 @@ export default function UsersPage() {
 
   return (
     <div className="max-w-3xl mx-auto py-12 space-y-6">
-      <h1 className="text-3xl font-bold tracking-tight">Users</h1>
+      <div className="flex items-center justify-between">
+        <h1 className="text-3xl font-bold tracking-tight">Users</h1>
+        <Link href="/users/new">
+          <Button>+ New User</Button>
+        </Link>
+      </div>
 
       {/* Loading Skeletons */}
       {isLoading && (
@@ -42,9 +47,26 @@ export default function UsersPage() {
         </div>
       )}
 
+      {/* Empty state */}
+      {!isLoading && Array.isArray(data) && data.length === 0 && (
+        <Card>
+          <CardContent className="flex flex-col items-center gap-3 pt-12 pb-12 text-center">
+            <p className="text-lg font-semibold">No users yet</p>
+            <p className="text-sm text-gray-400 max-w-sm">
+              There are no users in the system. Create your first user to get
+              started, then you can add vehicles for them.
+            </p>
+            <Link href="/users/new">
+              <Button>Create your first user</Button>
+            </Link>
+          </CardContent>
+        </Card>
+      )}
+
       {/* Users List */}
       {!isLoading &&
-        data?.map((user: any) => (
+        Array.isArray(data) &&
+        data.map((user: any) => (
           <Card key={user.id}>
             <CardHeader>
               <CardTitle>{user.name}</CardTitle>

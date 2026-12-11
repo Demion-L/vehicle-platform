@@ -74,7 +74,7 @@ export class RabbitService implements OnModuleInit, OnModuleDestroy {
 
   private async cleanup() {
     try {
-      this.logger.log('🧹 Closing RabbitMQ connection...');
+      this.logger.log('Closing RabbitMQ connection...');
       if (this.channel) {
         await this.channel.close();
         this.logger.log('RabbitMQ channel closed');
