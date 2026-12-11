@@ -20,6 +20,11 @@ import {
         return this.vehiclesService.findAll();
     }
 
+    @Get('user/:userId')
+    findByUser(@Param('userId') userId: number): Promise<Vehicle[]> {
+        return this.vehiclesService.findByUser(Number(userId));
+    }
+
     @Get(':id')
     findOne(@Param('id') id: number): Promise<Vehicle> {
         return this.vehiclesService.findOne(id);

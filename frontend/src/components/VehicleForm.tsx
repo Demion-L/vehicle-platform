@@ -4,8 +4,8 @@ import React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import axios from "axios";
-import { useRouter } from "next/navigation";
-import { useQueryClient } from "@tanstack/react-query";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { VehicleSchema, VehicleFormData } from "@/schemas/vehicle.schema";
 import Input from "@/components/UI/Input";
 
@@ -15,7 +15,23 @@ const optionalNumber = (v: unknown) =>
 
 export default function VehicleForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const userIdParam = Number(searchParams.get("user_id"));
+  const presetUserId =
+    Number.isInteger(userIdParam) && userIdParam > 0 ? userIdParam : undefined;
   const queryClient = useQueryClient();
+  const { data: users, isLoading: usersLoading, isError: usersError } = useQuery<
+    { id: number; name: string; email: string }[]
+  >({
+    queryKey: ["users"],
+    enabled: !presetUserId,
+    queryFn: async () => {
+      const res = await axios.get(
+        `${process.env.NEXT_PUBLIC_USER_SERVICE_URL}/users`
+      );
+      return Array.isArray(res.data) ? res.data : [];
+    },
+  });
   const [serverError, setServerError] = React.useState<string | null>(null);
 
   const {
@@ -24,14 +40,17 @@ export default function VehicleForm() {
     formState: { errors, isSubmitting },
   } = useForm<VehicleFormData>({
     resolver: zodResolver(VehicleSchema),
+    defaultValues: { user_id: presetUserId },
   });
 
   const onSubmit = async (data: VehicleFormData) => {
     setServerError(null);
     try {
-      await axios.post("http://localhost:4001/vehicles", data);
+      // When opened from a user page, the owner is fixed and cannot be overridden.
+      const payload = presetUserId ? { ...data, user_id: presetUserId } : data;
+      await axios.post("http://localhost:4001/vehicles", payload);
       await queryClient.invalidateQueries({ queryKey: ["vehicles"] });
-      router.push("/vehicles");
+      router.push(presetUserId ? `/users/${presetUserId}` : "/vehicles");
     } catch (e) {
       setServerError(
         axios.isAxiosError(e)
@@ -51,12 +70,38 @@ export default function VehicleForm() {
         {...register("year", { setValueAs: optionalNumber })}
         error={errors.year}
       />
-      <Input
-        label="User ID (optional)"
-        type="number"
-        {...register("user_id", { setValueAs: optionalNumber })}
-        error={errors.user_id}
-      />
+      {presetUserId ? (
+        <p className="text-sm text-gray-400">
+          This vehicle will be added to user #{presetUserId}.
+        </p>
+      ) : (
+        <div className="flex flex-col gap-1">
+          <label htmlFor="user_id" className="text-sm text-gray-300">
+            Owner (optional)
+          </label>
+          <select
+            id="user_id"
+            disabled={usersLoading}
+            {...register("user_id", { setValueAs: optionalNumber })}
+            className="px-3 py-2 rounded bg-gray-800 border border-gray-700 focus:border-blue-500 outline-none"
+          >
+            <option value="">
+              {usersLoading ? "Loading users..." : "No owner"}
+            </option>
+            {users?.map((u) => (
+              <option key={u.id} value={u.id}>
+                {u.name} ({u.email})
+              </option>
+            ))}
+          </select>
+          {usersError && (
+            <p className="text-red-400 text-sm">Failed to load users</p>
+          )}
+          {errors.user_id && (
+            <p className="text-red-400 text-sm">{errors.user_id.message}</p>
+          )}
+        </div>
+      )}
 
       {serverError && <p className="text-red-400 text-sm">{serverError}</p>}
 

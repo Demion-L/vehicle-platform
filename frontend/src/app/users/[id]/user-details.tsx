@@ -2,6 +2,8 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
 interface Vehicle {
   id: number;
@@ -13,6 +15,7 @@ interface Vehicle {
 export default function UserDetails({ user }: any) {
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     async function loadVehicles() {
@@ -20,8 +23,11 @@ export default function UserDetails({ user }: any) {
         const res = await fetch(
           `${process.env.NEXT_PUBLIC_VEHICLE_SERVICE_URL}/vehicles/user/${user.id}`
         );
+        if (!res.ok) throw new Error(`Request failed: ${res.status}`);
         const data = await res.json();
-        setVehicles(data);
+        setVehicles(Array.isArray(data) ? data : []);
+      } catch (e) {
+        setError("Failed to load vehicles");
       } finally {
         setLoading(false);
       }
@@ -43,12 +49,19 @@ export default function UserDetails({ user }: any) {
 
       <Card>
         <CardHeader>
-          <CardTitle>Vehicles</CardTitle>
+          <div className="flex items-center justify-between">
+            <CardTitle>Vehicles</CardTitle>
+            <Link href={`/vehicles/new?user_id=${user.id}`}>
+              <Button size="sm">+ Add vehicle</Button>
+            </Link>
+          </div>
         </CardHeader>
         <CardContent>
           {loading && <p>Loading...</p>}
 
-          {!loading && vehicles.length === 0 && (
+          {error && <p className="text-red-400">{error}</p>}
+
+          {!loading && !error && vehicles.length === 0 && (
             <p className="text-gray-500">This user has no vehicles.</p>
           )}
 
