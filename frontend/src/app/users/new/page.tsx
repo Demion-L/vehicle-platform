@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { UserSchema, UserFormData } from "@/schemas/user.schema";
 import Input from "@/components/UI/Input";
 import axios from "axios";
+import { USER_SERVICE_URL } from "@/lib/api";
 import { useRouter } from "next/navigation";
 
 export default function NewUserPage() {
@@ -19,7 +20,7 @@ export default function NewUserPage() {
   });
 
   const onSubmit = async (data: UserFormData) => {
-    await axios.post("http://localhost:4000/users", data);
+    await axios.post(`${USER_SERVICE_URL}/users`, data);
     router.push("/users");
   };
 

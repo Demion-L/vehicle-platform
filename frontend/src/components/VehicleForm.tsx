@@ -4,6 +4,7 @@ import React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import axios from "axios";
+import { VEHICLE_SERVICE_URL } from "@/lib/api";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { VehicleSchema, VehicleFormData } from "@/schemas/vehicle.schema";
@@ -48,7 +49,7 @@ export default function VehicleForm() {
     try {
       // When opened from a user page, the owner is fixed and cannot be overridden.
       const payload = presetUserId ? { ...data, user_id: presetUserId } : data;
-      await axios.post("http://localhost:4001/vehicles", payload);
+      await axios.post(`${VEHICLE_SERVICE_URL}/vehicles`, payload);
       await queryClient.invalidateQueries({ queryKey: ["vehicles"] });
       router.push(presetUserId ? `/users/${presetUserId}` : "/vehicles");
     } catch (e) {

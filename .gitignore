@@ -32,3 +32,6 @@ Thumbs.db
 # Docker intermediates
 .docker/
 
+
+!.env.example
+!**/.env.example

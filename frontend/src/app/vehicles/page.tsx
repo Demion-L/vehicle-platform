@@ -3,13 +3,14 @@
 import React from "react";
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
+import { VEHICLE_SERVICE_URL } from "@/lib/api";
 import Link from "next/link";
 
 export default function VehiclesPage() {
   const { data, isLoading } = useQuery({
     queryKey: ["vehicles"],
     queryFn: async () => {
-      const res = await axios.get("http://localhost:4001/vehicles");
+      const res = await axios.get(`${VEHICLE_SERVICE_URL}/vehicles`);
       return res.data;
     },
   });
