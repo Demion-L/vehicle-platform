@@ -28,6 +28,7 @@ export default function NewUserPage() {
       <h1 className="text-2xl font-bold">Create New User</h1>
 
       <form className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
+        <Input label="Name" {...register("name")} error={errors.name} />
         <Input label="Email" {...register("email")} error={errors.email} />
         <Input
           label="Password"

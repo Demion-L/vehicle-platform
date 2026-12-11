@@ -27,7 +27,7 @@ export class RabbitService implements OnModuleInit, OnModuleDestroy {
       const queue = 'user_events';
       await this.channel.assertQueue(queue, { durable: true });
 
-      this.logger.log(`✅ Listening to RabbitMQ queue: ${queue}`);
+      this.logger.log(`Listening to RabbitMQ queue: ${queue}`);
 
       this.channel.consume(queue, async (msg: amqp.ConsumeMessage | null) => {
         if (!msg) return;
@@ -41,15 +41,15 @@ export class RabbitService implements OnModuleInit, OnModuleDestroy {
           return;
         }
 
-        this.logger.debug(`📩 Received: ${JSON.stringify(content)}`);
+        this.logger.debug(`Received: ${JSON.stringify(content)}`);
 
         if (content.type === 'USER_CREATED') {
           try {
             await this.vehiclesService.createBlankForUser(content.data.id);
-            this.logger.log(`🚗 Created blank vehicle for user: ${content.data.id}`);
+            this.logger.log(`Created blank vehicle for user: ${content.data.id}`);
             this.channel!.ack(msg);
           } catch (err) {
-            this.logger.error(`❌ Failed to create vehicle for user ${content.data.id}`, err);
+            this.logger.error(`Failed to create vehicle for user ${content.data.id}`, err);
             this.channel!.nack(msg, false, true);
           }
         } else {
@@ -77,14 +77,14 @@ export class RabbitService implements OnModuleInit, OnModuleDestroy {
       this.logger.log('🧹 Closing RabbitMQ connection...');
       if (this.channel) {
         await this.channel.close();
-        this.logger.log('✅ RabbitMQ channel closed');
+        this.logger.log('RabbitMQ channel closed');
       }
       if (this.connection) {
         await this.connection.close();
-        this.logger.log('✅ RabbitMQ connection closed');
+        this.logger.log('RabbitMQ connection closed');
       }
     } catch (err) {
-      this.logger.error('❌ Error during RabbitMQ cleanup:', err);
+      this.logger.error('rror during RabbitMQ cleanup:', err);
     }
   }
 }
